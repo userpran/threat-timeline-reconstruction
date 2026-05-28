@@ -1,27 +1,20 @@
 # Threat Timeline Reconstruction
 
-Threat Timeline Reconstruction is a lightweight Python DFIR tool that parses Linux authentication logs and web server access logs, correlates suspicious activity across sources, and reconstructs attack timelines mapped to MITRE ATT&CK techniques.
+Threat Timeline Reconstruction is a lightweight Python DFIR tool that parses Linux authentication logs and web server access logs, correlates suspicious activity across sources, and reconstructs multi-stage attack timelines mapped to MITRE ATT&CK techniques.
 
-The project focuses on event correlation rather than isolated detections. Instead of treating each log line independently, it builds a chronological activity profile per IP address to identify multi-stage attack behavior.
+The project focuses on cross-source event correlation rather than isolated detections, simulating how SOC and DFIR analysts investigate attacker activity across systems.
 
 ---
 
-## Overview
+## Features
 
-The engine ingests events from:
-
-* Linux `auth.log`
-* Apache/Nginx access logs
-
-Each parser normalizes raw log entries into a shared event structure, allowing the correlation engine to analyze activity across services in a unified timeline.
-
-Example attack chain:
-
-* Multiple failed SSH logins
-* Successful authentication from the same source IP
-* Follow-up probing of sensitive web endpoints such as `/admin` or `/.env`
-
-This mirrors a common SOC/DFIR workflow where analysts reconstruct attacker behavior from distributed evidence.
+* Parses Linux `auth.log` SSH authentication events
+* Parses Apache/Nginx access logs
+* Correlates events across multiple log sources
+* Detects brute force and post-compromise activity
+* Maps detections to MITRE ATT&CK techniques
+* Generates human-readable and JSON reports
+* Includes a realistic log generator for testing
 
 ---
 
@@ -31,22 +24,22 @@ This mirrors a common SOC/DFIR workflow where analysts reconstruct attacker beha
 logs/auth.log  ──┐
                  ├──> parsers/ ──> normalized events ──> main.py
 logs/access.log ─┘                                        │
-                                                          ├── correlation logic
+                                                          ├── correlation engine
                                                           ├── MITRE ATT&CK mapping
                                                           ├── threat scoring
                                                           └── report generation
 ```
 
-Normalized event format:
+Normalized event structure:
 
 ```python
 {
-  "timestamp":  datetime,
-  "source_ip":  "203.0.113.5",
+  "timestamp": datetime,
+  "source_ip": "203.0.113.5",
   "event_type": "ssh_failed",
-  "service":    "sshd",
-  "details":    "Failed password for user 'admin'",
-  "raw":        "original log line"
+  "service": "sshd",
+  "details": "Failed password for user 'admin'"
+  "raw":     "original log line"  
 }
 ```
 
@@ -57,8 +50,6 @@ Normalized event format:
 ```text
 threat-timeline-engine/
 ├── logs/
-│   ├── auth.log
-│   └── access.log
 ├── parsers/
 │   ├── auth_parser.py
 │   └── web_parser.py
@@ -67,8 +58,6 @@ threat-timeline-engine/
 ├── utils/
 │   └── log_generator.py
 ├── output/
-│   ├── timeline_report.txt
-│   └── timeline_report.json
 ├── main.py
 ├── requirements.txt
 └── README.md
@@ -76,60 +65,25 @@ threat-timeline-engine/
 
 ---
 
-## Simulated Attack Scenario
-
-The included log generator produces a dataset containing both legitimate activity and attacker behavior.
-
-Timeline:
+## Example Detection Flow
 
 ```text
-22:20 – 22:50   Normal user activity
-23:05           SSH brute force begins
-23:07           Successful SSH login after repeated failures
-23:12 – 23:13   Web reconnaissance against sensitive endpoints
+23:05  Multiple failed SSH logins from 203.0.113.5
+23:07  Successful SSH login from same IP
+23:12  Requests to /admin and /.env detected
 ```
 
-Sensitive paths include:
+Generated alerts:
 
-* `/admin`
-* `/config.php`
-* `/.env`
-* `/backup.zip`
+* SSH brute force activity
+* Successful login after repeated failures
+* Post-compromise reconnaissance
 
----
+Mapped MITRE ATT&CK techniques:
 
-## Example Output
-
-```text
-=================================================================
-Threat Timeline Reconstruction
-=================================================================
-
-[+] Loaded 23 events
-
-CHRONOLOGICAL EVENT FEED
------------------------------------------------------------------
-[22:20:13] SSHD    192.168.1.10    Accepted password for user 'ubuntu'
-[23:05:13] SSHD    203.0.113.5     Failed password for user 'admin'
-...
-[23:07:13] SSHD    203.0.113.5     Accepted password for user 'admin'
-[23:12:13] APACHE  203.0.113.5     GET /admin -> HTTP 404
-
-SECURITY ANALYSIS
------------------------------------------------------------------
-[*] ALERT     Brute-force activity detected from 203.0.113.5
-              MITRE: T1110 — Brute Force
-
-[!] CRITICAL  Successful SSH login after repeated failures
-              MITRE: T1078 — Valid Accounts
-
-[!] CRITICAL  Post-compromise reconnaissance detected
-              MITRE: T1190 — Exploit Public-Facing Application
-
-HOST RISK PROFILE
------------------------------------------------------------------
-203.0.113.5   | Score: 120 | Severity: CRITICAL
-```
+* T1110 — Brute Force
+* T1078 — Valid Accounts
+* T1190 — Exploit Public-Facing Application
 
 ---
 
@@ -181,18 +135,15 @@ To analyze custom logs, replace the files inside `logs/` and rerun the engine.
 * No support for compressed rotated logs (`.gz`)
 * Distributed brute force attacks are not correlated across IPs
 * Shared NAT environments may produce false positives
-* Cross-source timestamp drift can occur if systems use different timezones
 
 ---
 
-## Planned Improvements
+## Future Improvements
 
 * IPv6 support
 * Gzip log parsing
 * GeoIP enrichment
 * SQLite-backed event persistence
-* Structured alert exports
-* Time-window correlation
+* Time-window based correlation
 * Distributed attack clustering
 
----
