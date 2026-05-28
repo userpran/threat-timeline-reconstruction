@@ -30,19 +30,6 @@ logs/access.log ─┘                                        │
                                                           └── report generation
 ```
 
-Normalized event structure:
-
-```python
-{
-  "timestamp": datetime,
-  "source_ip": "203.0.113.5",
-  "event_type": "ssh_failed",
-  "service": "sshd",
-  "details": "Failed password for user 'admin'"
-  "raw":     "original log line"  
-}
-```
-
 ---
 
 ## Repository Structure
