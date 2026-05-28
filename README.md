@@ -1,6 +1,6 @@
 # Threat Timeline Reconstruction
 
-Threat Timeline Reconstruction is a lightweight Python DFIR tool that parses Linux authentication logs and web server access logs, correlates suspicious activity across sources, and reconstructs multi-stage attack timelines mapped to MITRE ATT&CK techniques.
+A lightweight Python DFIR tool that parses Linux authentication logs and web server access logs, correlates suspicious activity across sources, and reconstructs multi-stage attack timelines mapped to MITRE ATT&CK techniques.
 
 The project focuses on cross-source event correlation rather than isolated detections, simulating how SOC and DFIR analysts investigate attacker activity across systems.
 
