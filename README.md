@@ -98,51 +98,6 @@ Sensitive paths include:
 
 ---
 
-## Detection Logic
-
-| Detection             | Condition                                     | Severity |
-| --------------------- | --------------------------------------------- | -------- |
-| SSH Brute Force       | 5+ failed SSH logins from one IP              | Medium   |
-| Credential Compromise | Successful login after repeated failures      | High     |
-| Post-Compromise Recon | Sensitive web probing after compromise        | Critical |
-| Unauthenticated Probe | Sensitive endpoint access without SSH context | Medium   |
-| Web Scanning          | Suspicious requests on uncommon paths         | Low      |
-
----
-
-## MITRE ATT&CK Mapping
-
-| Technique | Description                       | Tactic                        |
-| --------- | --------------------------------- | ----------------------------- |
-| T1110     | Brute Force                       | Credential Access             |
-| T1078     | Valid Accounts                    | Persistence / Defense Evasion |
-| T1190     | Exploit Public-Facing Application | Initial Access                |
-
----
-
-## Threat Scoring
-
-Each source IP accumulates a risk score based on observed behavior.
-
-| Activity                        | Score |
-| ------------------------------- | ----- |
-| Failed SSH login                | +2    |
-| Successful login after failures | +40   |
-| Sensitive web probe             | +15   |
-
-Severity thresholds:
-
-| Score Range | Severity |
-| ----------- | -------- |
-| < 20        | LOW      |
-| 20–39       | MEDIUM   |
-| 40–69       | HIGH     |
-| ≥ 70        | CRITICAL |
-
-The simulated attacker reaches a score of `120 (CRITICAL)`.
-
----
-
 ## Example Output
 
 ```text
